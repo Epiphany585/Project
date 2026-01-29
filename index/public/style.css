@@ -1,0 +1,422 @@
+/* 重置和基础样式 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  color: #333;
+}
+
+/* 聊天容器 */
+.chat-container {
+  width: 100%;
+  max-width: 900px;
+  height: 90vh;
+  background: rgba(255, 255, 255, 0.98);
+  border-radius: 20px;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.1),
+    0 1px 8px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* 头部样式 */
+.chat-header {
+  background: linear-gradient(90deg, #4f6df5 0%, #3a56e5 100%);
+  color: white;
+  padding: 20px 28px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.chat-header h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  letter-spacing: -0.3px;
+}
+
+.chat-header .subtitle {
+  font-size: 0.85rem;
+  opacity: 0.9;
+  font-weight: 400;
+}
+
+/* 智能体选择器 */
+.bot-selector {
+  background: #f8f9fa;
+  padding: 15px 28px;
+  border-bottom: 1px solid #e8e8e8;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.bot-button {
+  padding: 10px 20px;
+  border: 2px solid #e0e0e0;
+  border-radius: 50px;
+  background: white;
+  color: #666;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 0.9rem;
+}
+
+.bot-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* 智能体按钮颜色 - 选中状态 */
+.bot-button.selected[data-bot="李白"] {
+  background: #3498db;
+  color: white;
+  border-color: #2980b9;
+}
+
+.bot-button.selected[data-bot="杜甫"] {
+  background: #2ecc71;
+  color: white;
+  border-color: #27ae60;
+}
+
+.bot-button.selected[data-bot="历史学家"] {
+  background: #e74c3c;
+  color: white;
+  border-color: #c0392b;
+}
+
+.bot-button.selected[data-bot="哲学家"] {
+  background: #9b59b6;
+  color: white;
+  border-color: #8e44ad;
+}
+
+.bot-button.selected[data-bot="科学家"] {
+  background: #f39c12;
+  color: white;
+  border-color: #d35400;
+}
+
+.bot-button.selected[data-bot="程序员"] {
+  background: #34495e;
+  color: white;
+  border-color: #2c3e50;
+}
+
+/* 聊天历史区域 */
+.chat-history {
+  flex: 1;
+  padding: 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: #fafbfd;
+}
+
+/* 消息气泡 */
+.message {
+  max-width: 85%;
+  padding: 16px 20px;
+  border-radius: 18px;
+  line-height: 1.6;
+  word-wrap: break-word;
+  animation: fadeIn 0.4s ease;
+  position: relative;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.user-message {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #4f6df5 0%, #3a56e5 100%);
+  color: white;
+  border-bottom-right-radius: 6px;
+}
+
+.bot-message {
+  align-self: flex-start;
+  background: white;
+  color: #1f2329;
+  border-bottom-left-radius: 6px;
+  border: 1px solid #e8ebf0;
+}
+
+.bot-message-header {
+  font-size: 0.8rem;
+  margin-bottom: 6px;
+  color: #666;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bot-icon {
+  font-size: 1rem;
+}
+
+.system-message {
+  align-self: center;
+  background: linear-gradient(135deg, #fff8e6 0%, #fff2cc 100%);
+  color: #d48806;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  padding: 18px;
+  max-width: 80%;
+  border: 1px solid #ffe58f;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* 输入区域 */
+.input-area {
+  padding: 22px 28px;
+  border-top: 1px solid #e8e8e8;
+  background: #f8f9fa;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.input-area input {
+  flex: 1;
+  padding: 16px 20px;
+  border: 2px solid #dfe2e7;
+  border-radius: 14px;
+  font-size: 1.05rem;
+  outline: none;
+  transition: all 0.3s;
+  background: white;
+  color: #1f2329;
+  font-family: inherit;
+}
+
+.input-area input:focus {
+  border-color: #4f6df5;
+  box-shadow: 0 0 0 4px rgba(79, 109, 245, 0.15);
+}
+
+.input-area input:disabled {
+  background-color: #f0f2f5;
+  color: #999;
+  cursor: not-allowed;
+}
+
+.button-group {
+  display: flex;
+  gap: 12px;
+}
+
+.primary-button,
+.secondary-button {
+  padding: 16px 28px;
+  border: none;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 100px;
+  font-family: inherit;
+}
+
+.primary-button {
+  background: linear-gradient(90deg, #4f6df5 0%, #3a56e5 100%);
+  color: white;
+}
+
+.primary-button:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 20px rgba(79, 109, 245, 0.35);
+}
+
+.secondary-button {
+  background: linear-gradient(90deg, #ff4d4f 0%, #d9363e 100%);
+  color: white;
+}
+
+.secondary-button:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 7px 20px rgba(255, 77, 79, 0.35);
+}
+
+.primary-button:disabled,
+.secondary-button:disabled {
+  background: #cccccc;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+  opacity: 0.7;
+}
+
+/* 打字指示器 */
+.typing-indicator {
+  background: #f0f2f5;
+  border-radius: 18px;
+  border-bottom-left-radius: 6px;
+  color: #666;
+  font-style: italic;
+  padding: 14px 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dot-flashing {
+  display: inline-block;
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+  background-color: #888;
+  animation: dotFlashing 1s infinite linear alternate;
+  animation-delay: 0.5s;
+}
+
+.dot-flashing::before,
+.dot-flashing::after {
+  content: "";
+  display: inline-block;
+  position: absolute;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+  background-color: #888;
+}
+
+.dot-flashing::before {
+  left: -15px;
+  animation: dotFlashing 1s infinite alternate;
+  animation-delay: 0s;
+}
+
+.dot-flashing::after {
+  left: 15px;
+  animation: dotFlashing 1s infinite alternate;
+  animation-delay: 1s;
+}
+
+@keyframes dotFlashing {
+  0% {
+    background-color: #bbb;
+  }
+  50%,
+  100% {
+    background-color: #eee;
+  }
+}
+
+/* 消息时间戳 */
+.message-time {
+  font-size: 0.75rem;
+  opacity: 0.6;
+  margin-top: 6px;
+  text-align: right;
+}
+
+.user-message .message-time {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.bot-message .message-time {
+  color: #666;
+}
+
+/* 滚动条样式 */
+.chat-history::-webkit-scrollbar {
+  width: 8px;
+}
+
+.chat-history::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.chat-history::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.chat-history::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .chat-container {
+    height: 95vh;
+    border-radius: 16px;
+  }
+
+  .chat-header {
+    padding: 16px 20px;
+  }
+
+  .bot-selector {
+    padding: 12px 15px;
+    gap: 8px;
+  }
+
+  .bot-button {
+    padding: 8px 15px;
+    font-size: 0.8rem;
+  }
+
+  .input-area {
+    padding: 18px 20px;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .input-area input {
+    width: 100%;
+  }
+
+  .button-group {
+    width: 100%;
+  }
+
+  .primary-button,
+  .secondary-button {
+    flex: 1;
+    padding: 14px 20px;
+    min-width: auto;
+  }
+
+  .message {
+    max-width: 92%;
+  }
+}

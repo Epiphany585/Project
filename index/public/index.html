@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Coze API 智能助手 - 多智能体切换</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #f5f7fa;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+      .chat-container {
+        width: 100%;
+        max-width: 800px;
+        height: 90vh;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .chat-header {
+        background: linear-gradient(90deg, #4f6df5, #3a56e5);
+        color: white;
+        padding: 20px;
+        text-align: center;
+      }
+      .chat-header h1 {
+        font-size: 1.5rem;
+        margin-bottom: 5px;
+      }
+      .chat-header p {
+        font-size: 0.85rem;
+        opacity: 0.9;
+      }
+      .chat-messages {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .message {
+        max-width: 80%;
+        padding: 12px 16px;
+        border-radius: 18px;
+        line-height: 1.5;
+        word-break: break-word;
+      }
+      .user-message {
+        align-self: flex-end;
+        background: #4f6df5;
+        color: white;
+        border-bottom-right-radius: 4px;
+      }
+      .bot-message {
+        align-self: flex-start;
+        background: #f0f2f5;
+        color: #333;
+        border: 1px solid #e5e7eb;
+        border-bottom-left-radius: 4px;
+      }
+      /* 智能体切换器样式 - 椭圆矩形，靠左排列 */
+      .agent-selector {
+        display: flex;
+        padding: 12px 20px 8px 20px;
+        background: #fafafa;
+        gap: 10px;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        border-top: 1px solid #eee;
+      }
+      .agent-btn {
+        padding: 8px 20px;
+        text-align: center;
+        background: white;
+        border-radius: 20px; /* 椭圆矩形 */
+        cursor: pointer;
+        border: 2px solid #e0e0e0;
+        font-weight: 500;
+        font-size: 14px;
+        transition: all 0.3s;
+        user-select: none;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        white-space: nowrap;
+      }
+      .agent-btn:hover {
+        border-color: #4f6df5;
+        transform: translateY(-1px);
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+      }
+      .agent-btn.active {
+        background: #4f6df5;
+        color: white;
+        border-color: #3a56e5;
+        box-shadow: 0 3px 10px rgba(79, 109, 245, 0.3);
+      }
+      .agent-info {
+        display: none; /* 隐藏详细信息，节省空间 */
+      }
+      .status {
+        padding: 8px 12px;
+        background: #fff8e6;
+        color: #d48806;
+        border-radius: 6px;
+        font-size: 14px;
+        margin: 0 20px;
+        text-align: center;
+      }
+      .input-area {
+        padding: 0 20px 20px 20px;
+        background: #fafafa;
+        display: flex;
+        gap: 10px;
+      }
+      .input-area input {
+        flex: 1;
+        padding: 14px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 16px;
+        outline: none;
+        background: white;
+      }
+      .input-area input:focus {
+        border-color: #4f6df5;
+      }
+      .input-area button {
+        padding: 14px 28px;
+        background: #4f6df5;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+      .input-area button:hover {
+        background: #3a56e5;
+        box-shadow: 0 4px 10px rgba(79, 109, 245, 0.3);
+      }
+      .input-area button:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+      .typing::after {
+        content: "▌";
+        animation: blink 1s infinite;
+        color: #4f6df5;
+        font-weight: bold;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0;
+        }
+      }
+      .message-header {
+        font-size: 12px;
+        color: #666;
+        margin-bottom: 4px;
+        font-weight: 600;
+      }
+      .input-wrapper {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="chat-container">
+      <div class="chat-header">
+        <h1>Coze API 智能助手</h1>
+        <p>支持多智能体切换的流式对话</p>
+      </div>
+
+      <div class="chat-messages" id="chatMessages">
+        <div class="message bot-message">
+          <div class="message-header">诗人智能体</div>
+          你好！我是诗人智能体，擅长诗词创作与赏析。你可以问我关于诗词的问题，或者让我为你创作诗歌。
+        </div>
+      </div>
+
+      <div id="status" class="status">就绪</div>
+
+      <!-- 智能体选择器 - 椭圆矩形，靠左排列 -->
+      <div class="agent-selector" id="agentSelector">
+        <div
+          class="agent-btn active"
+          data-bot-id="7595932542533533711"
+          data-agent-name="诗人智能体"
+        >
+          诗人智能体
+        </div>
+        <div
+          class="agent-btn"
+          data-bot-id="7600242258000445474"
+          data-agent-name="历史学家智能体"
+        >
+          历史学家智能体
+        </div>
+        <!-- 后续可以在这里添加更多智能体按钮 -->
+      </div>
+
+      <div class="input-area">
+        <div class="input-wrapper">
+          <input
+            type="text"
+            id="userInput"
+            placeholder="输入消息..."
+            autocomplete="off"
+          />
+        </div>
+        <button onclick="sendMessage()" id="sendBtn">发送</button>
+      </div>
+    </div>
+
+    <script>
+      // 全局变量
+      const chatMessages = document.getElementById("chatMessages");
+      const userInput = document.getElementById("userInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const statusDiv = document.getElementById("status");
+      const agentSelector = document.getElementById("agentSelector");
+
+      // 当前选中的智能体
+      let currentBotId = "7595932542533533711";
+      let currentAgentName = "诗人智能体";
+
+      // 更新状态显示
+      function updateStatus(text, type = "info") {
+        const colors = {
+          info: "#fff8e6",
+          success: "#f6ffed",
+          error: "#fff1f0",
+        };
+        statusDiv.textContent = text;
+        statusDiv.style.background = colors[type] || colors.info;
+      }
+
+      // 添加消息到聊天窗口
+      function addMessage(text, isUser = false, agentName = null) {
+        const div = document.createElement("div");
+        div.className = `message ${isUser ? "user-message" : "bot-message"}`;
+
+        // 如果不是用户消息且提供了智能体名称，添加消息头
+        if (!isUser && agentName) {
+          const header = document.createElement("div");
+          header.className = "message-header";
+          header.textContent = agentName;
+          div.appendChild(header);
+        }
+
+        const content = document.createElement("div");
+        content.textContent = text;
+        div.appendChild(content);
+
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      // 初始化智能体切换器
+      function initAgentSelector() {
+        const agentButtons = agentSelector.querySelectorAll(".agent-btn");
+
+        agentButtons.forEach((btn) => {
+          btn.addEventListener("click", function () {
+            // 更新活跃状态
+            agentButtons.forEach((b) => b.classList.remove("active"));
+            this.classList.add("active");
+
+            // 更新当前选中的智能体
+            currentBotId = this.getAttribute("data-bot-id");
+            currentAgentName = this.getAttribute("data-agent-name");
+
+            // 不显示切换提示，直接聚焦输入框
+            userInput.focus();
+          });
+        });
+      }
+
+      // 发送消息到后端
+      async function sendMessage() {
+        const message = userInput.value.trim();
+        if (!message) return;
+
+        // 添加用户消息
+        addMessage(message, true);
+        userInput.value = "";
+        sendBtn.disabled = true;
+        userInput.disabled = true;
+        updateStatus("正在连接...");
+
+        // 创建机器人消息容器
+        const botMsg = document.createElement("div");
+        botMsg.className = "message bot-message";
+
+        // 添加消息头显示当前智能体
+        const header = document.createElement("div");
+        header.className = "message-header";
+        header.textContent = currentAgentName;
+        botMsg.appendChild(header);
+
+        // 内容容器
+        const content = document.createElement("div");
+        content.className = "typing";
+        content.id = "currentBotMsgContent";
+        botMsg.appendChild(content);
+
+        chatMessages.appendChild(botMsg);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        try {
+          // 发送请求到后端
+          const response = await fetch(
+            "http://localhost:3000/api/coze-stream-chat",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                message: message,
+                bot_id: currentBotId,
+              }),
+            },
+          );
+
+          if (!response.ok) {
+            throw new Error(`HTTP错误: ${response.status}`);
+          }
+          if (!response.body) {
+            throw new Error("无法读取响应流");
+          }
+
+          updateStatus("正在接收回复...");
+
+          // 读取流式响应
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = "";
+          let fullText = "";
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+
+            // 解析SSE格式数据
+            const lines = buffer.split("\n");
+            buffer = lines.pop() || "";
+
+            for (const line of lines) {
+              if (line.startsWith("event:")) {
+                // 忽略事件类型
+                continue;
+              }
+
+              if (line.startsWith("data:")) {
+                const dataStr = line.slice(5).trim();
+                if (!dataStr) continue;
+
+                try {
+                  const data = JSON.parse(dataStr);
+
+                  // 处理增量回复
+                  if (data.answer?.content) {
+                    fullText += data.answer.content;
+                    content.textContent = fullText;
+                    content.className = "typing";
+                  }
+
+                  // 处理最终回复
+                  if (data.type === "answer" && data.content) {
+                    content.textContent = data.content;
+                    content.classList.remove("typing");
+                    updateStatus("就绪");
+                  }
+
+                  // 处理错误情况
+                  if (data.error) {
+                    content.textContent = `错误: ${data.message || data.error}`;
+                    content.classList.remove("typing");
+                    updateStatus("请求出错", "error");
+                  }
+                } catch (e) {
+                  // 如果不是JSON，尝试直接显示
+                  if (dataStr && dataStr.trim()) {
+                    fullText += dataStr;
+                    content.textContent = fullText;
+                  }
+                }
+              }
+            }
+
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+          }
+
+          // 移除打字效果
+          content.classList.remove("typing");
+          updateStatus("就绪");
+        } catch (error) {
+          console.error("请求失败:", error);
+          content.textContent = `错误: ${error.message}`;
+          content.classList.remove("typing");
+          updateStatus(`错误: ${error.message}`, "error");
+
+          // 添加错误消息到聊天记录
+          addMessage(`请求失败: ${error.message}`, false, "系统错误");
+        } finally {
+          sendBtn.disabled = false;
+          userInput.disabled = false;
+          userInput.focus();
+        }
+      }
+
+      // 初始化函数
+      function init() {
+        // 初始化智能体切换器
+        initAgentSelector();
+
+        // Enter键发送
+        userInput.addEventListener("keypress", (e) => {
+          if (e.key === "Enter" && !sendBtn.disabled) {
+            sendMessage();
+          }
+        });
+
+        // 页面加载后聚焦输入框
+        userInput.focus();
+        updateStatus("就绪，请选择智能体并输入消息");
+      }
+
+      // 页面加载完成后初始化
+      window.addEventListener("load", init);
+    </script>
+  </body>
+</html>
